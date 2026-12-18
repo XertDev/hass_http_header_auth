@@ -107,7 +107,10 @@ class HttpHeaderLoginFlowIndexView(LoginFlowIndexView):
         client_id: str = data["client_id"]
         redirect_uri: str = data["redirect_uri"]
 
-        if not indieauth.verify_client_id(client_id):
+        # HA 2026.11+ requires request context for IndieAuth client validation
+        scheme = request.scheme
+        netloc = request.host
+        if not indieauth.verify_client_id(client_id, request_scheme=scheme, request_netloc=netloc):
             return self.json_message("Invalid client id", HTTPStatus.BAD_REQUEST)
 
         handler: tuple[str, ...] | str
