@@ -98,7 +98,8 @@ class HttpHeaderLoginFlowIndexView(LoginFlowIndexView):
                 ),
                 vol.Required("redirect_uri"): str,
                 vol.Optional("type", default="authorize"): str,
-            }
+            },
+            extra=vol.ALLOW_EXTRA,
         )
     )
     @log_invalid_auth
