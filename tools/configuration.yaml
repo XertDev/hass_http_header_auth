@@ -3,7 +3,7 @@ default_config:
 http:
   use_x_forwarded_for: true
   trusted_proxies:
-    - 0.0.0.0/0
+    - 172.19.0.0/16
 http_header_auth:
   user_header: "Remote-Name"
   username_header: "Remote-User"

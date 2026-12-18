@@ -120,14 +120,19 @@ class HttpHeaderLoginFlowIndexView(LoginFlowIndexView):
             handler = data["handler"]
 
         try:
+            context: Dict[str, Any] = {
+                "headers": request.headers,
+                "ip_address": ip_address(request.remote),
+                "credential_only": data.get("type") == "link_user",
+                "redirect_uri": redirect_uri,
+            }
+            for key in ("code_challenge", "code_challenge_method", "state"):
+                if key in data:
+                    context[key] = data[key]
+
             result = await self._flow_mgr.async_init(
                 handler,
-                context={
-                    "headers": request.headers,
-                    "ip_address": ip_address(request.remote),
-                    "credential_only": data.get("type") == "link_user",
-                    "redirect_uri": redirect_uri,
-                },
+                context=context,
             )
         except data_entry_flow.UnknownHandler:
             return self.json_message("Invalid handler specified", HTTPStatus.NOT_FOUND)
